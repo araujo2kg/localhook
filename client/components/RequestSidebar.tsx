@@ -16,6 +16,29 @@ interface Props {
     readonly onSelect: (id: string | null) => void;
 }
 
+// Step around the color wheel by the golden angle so consecutive captures have distinct hues.
+const REQUEST_HUE_STEP = 137.508;
+
+function formatAverageInterval(requests: readonly CapturedRequest[]): string {
+    const newest = requests[0];
+    const oldest = requests.at(-1);
+
+    if (requests.length < 2 || !newest || !oldest) {
+        return '—';
+    }
+
+    // The consecutive gaps sum to the time between the first and last retained captures.
+    const elapsed = Date.parse(newest.timestamp) - Date.parse(oldest.timestamp);
+
+    if (!Number.isFinite(elapsed) || elapsed < 0) {
+        return '—';
+    }
+
+    const average = elapsed / (requests.length - 1);
+
+    return average < 1000 ? `${Math.round(average)} ms` : `${(average / 1000).toFixed(2)} s`;
+}
+
 export function RequestSidebar({
     snapshot,
     visibleRequests,
@@ -30,7 +53,7 @@ export function RequestSidebar({
         selectedId,
     );
     const previewRequest = preview && visibleRequests.find((request) => request.id === preview.id);
-    const visibleIndices = new Map(visibleRequests.map((request, index) => [request.id, index]));
+    const visibleIds = new Set(visibleRequests.map((request) => request.id));
 
     function handleSelectRequest(requestId: string): void {
         dismissPreview();
@@ -55,9 +78,17 @@ export function RequestSidebar({
     return (
         <aside className="sidebar">
             <div className="sidebar-title">
-                <h2>
-                    Requests <span className="count">{snapshot.requests.length}</span>
-                </h2>
+                <div>
+                    <h2>
+                        Requests <span className="count">{snapshot.requests.length}</span>
+                    </h2>
+                    <p
+                        className="request-interval"
+                        title="Average time between captures in retained history"
+                    >
+                        Avg. interval {formatAverageInterval(snapshot.requests)}
+                    </p>
+                </div>
                 <button
                     className="text-button"
                     onClick={() => {
@@ -89,13 +120,13 @@ export function RequestSidebar({
                 </button>
             </div>
             <div className="request-list">
-                {snapshot.requests.map((request) => (
+                {snapshot.requests.map((request, index) => (
                     <Fragment key={request.id}>
                         {renderDividers(request.id)}
-                        {visibleIndices.has(request.id) && (
+                        {visibleIds.has(request.id) && (
                             <RequestRow
                                 request={request}
-                                isStriped={(visibleIndices.get(request.id) ?? 0) % 2 === 1}
+                                hue={((snapshot.total - index) * REQUEST_HUE_STEP) % 360}
                                 isSelected={selectedId === request.id}
                                 onSelect={handleSelectRequest}
                                 onPreviewStart={startPreview}

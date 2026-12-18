@@ -416,6 +416,13 @@ h1 {
     font-weight: 600;
 }
 
+.request-interval {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
 .count {
     margin-left: 6px;
     font-size: 11px;
@@ -472,19 +479,15 @@ h1 {
     border-bottom-color: #353535;
     padding: 14px 12px;
     border-radius: 5px;
-    background: #252525;
-}
-
-.request-row.striped {
-    background: #303030;
+    background: hsl(var(--request-hue) 24% 16%);
 }
 
 .request-row:hover {
-    background: #3a3a3a;
+    background: hsl(var(--request-hue) 24% 22%);
 }
 
 .request-row.selected {
-    background: #303b49;
+    background: hsl(var(--request-hue) 24% 25%);
     border-color: #44576e;
     box-shadow: inset 3px 0 var(--accent);
 }
