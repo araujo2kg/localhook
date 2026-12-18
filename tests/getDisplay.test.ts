@@ -55,7 +55,7 @@ void test('GET requests with empty bodies render in history and expose metadata 
     assert.match(detailMarkup, /This request has no body/);
 });
 
-void test('sidebar averages retained capture gaps', () => {
+void test('sidebar averages retained capture gaps and keeps row hues stable across history updates', () => {
     const second = { ...request, id: 'second', timestamp: '2026-10-23T12:00:01.000Z' };
     const third = { ...request, id: 'third', timestamp: '2026-10-23T12:00:06.000Z' };
 
@@ -78,10 +78,16 @@ void test('sidebar averages retained capture gaps', () => {
     const before = renderSidebar([second, request], 2);
     const after = renderSidebar([third, second, request], 3);
     const filtered = renderSidebar([third, second, request], 3, [second]);
+    const secondHue = /--request-hue:[\d.]+/.exec(before)?.[0];
+    const newHues = after.match(/--request-hue:[\d.]+/g);
 
     assert.match(before, /Avg\. interval 1\.00 s/);
     assert.match(after, /Avg\. interval 3\.00 s/);
     assert.match(filtered, /Avg\. interval 3\.00 s/);
     assert.match(renderSidebar([], 0), /Avg\. interval —/);
     assert.match(renderSidebar([third], 1), /Avg\. interval —/);
+    assert.ok(secondHue);
+    assert.equal(new Set(newHues).size, 3);
+    assert.equal(newHues?.[1], secondHue);
+    assert.deepEqual(filtered.match(/--request-hue:[\d.]+/g), [secondHue]);
 });

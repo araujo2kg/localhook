@@ -1,4 +1,4 @@
-import type { FocusEvent, PointerEvent } from 'react';
+import type { CSSProperties, FocusEvent, PointerEvent } from 'react';
 
 import type { CapturedRequest } from '../../shared/types';
 import { bodyPreview, formatBytes, formatTime } from '../format';
@@ -22,7 +22,7 @@ export function RequestIdentifier({ id }: { id: string }) {
 interface RequestRowProps {
     readonly request: CapturedRequest;
     readonly isSelected: boolean;
-    readonly isStriped?: boolean;
+    readonly hue: number;
     readonly onSelect: (requestId: string) => void;
     readonly onPreviewStart: (requestId: string, element: HTMLElement) => void;
     readonly onPreviewLeave: () => void;
@@ -31,13 +31,14 @@ interface RequestRowProps {
 export function RequestRow({
     request,
     isSelected,
-    isStriped = false,
+    hue,
     onSelect,
     onPreviewStart,
     onPreviewLeave,
 }: RequestRowProps) {
     const preview = bodyPreview(request);
     const [contentType = ''] = request.contentType.split(';');
+    const style: CSSProperties & { '--request-hue': number } = { '--request-hue': hue };
 
     function handlePointerEnter(event: PointerEvent<HTMLButtonElement>): void {
         if (event.pointerType === 'mouse') {
@@ -53,7 +54,8 @@ export function RequestRow({
 
     return (
         <button
-            className={`request-row ${isStriped ? 'striped' : ''} ${isSelected ? 'selected' : ''}`}
+            className={isSelected ? 'request-row selected' : 'request-row'}
+            style={style}
             onClick={() => {
                 onSelect(request.id);
             }}

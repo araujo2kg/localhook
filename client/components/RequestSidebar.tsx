@@ -16,6 +16,9 @@ interface Props {
     readonly onSelect: (id: string | null) => void;
 }
 
+// Step around the color wheel by the golden angle so consecutive captures have distinct hues.
+const REQUEST_HUE_STEP = 137.508;
+
 function formatAverageInterval(requests: readonly CapturedRequest[]): string {
     const newest = requests[0];
     const oldest = requests.at(-1);
@@ -50,7 +53,7 @@ export function RequestSidebar({
         selectedId,
     );
     const previewRequest = preview && visibleRequests.find((request) => request.id === preview.id);
-    const visibleIndices = new Map(visibleRequests.map((request, index) => [request.id, index]));
+    const visibleIds = new Set(visibleRequests.map((request) => request.id));
 
     function handleSelectRequest(requestId: string): void {
         dismissPreview();
@@ -117,13 +120,13 @@ export function RequestSidebar({
                 </button>
             </div>
             <div className="request-list">
-                {snapshot.requests.map((request) => (
+                {snapshot.requests.map((request, index) => (
                     <Fragment key={request.id}>
                         {renderDividers(request.id)}
-                        {visibleIndices.has(request.id) && (
+                        {visibleIds.has(request.id) && (
                             <RequestRow
                                 request={request}
-                                isStriped={(visibleIndices.get(request.id) ?? 0) % 2 === 1}
+                                hue={((snapshot.total - index) * REQUEST_HUE_STEP) % 360}
                                 isSelected={selectedId === request.id}
                                 onSelect={handleSelectRequest}
                                 onPreviewStart={startPreview}
