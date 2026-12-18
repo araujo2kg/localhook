@@ -16,6 +16,26 @@ interface Props {
     readonly onSelect: (id: string | null) => void;
 }
 
+function formatAverageInterval(requests: readonly CapturedRequest[]): string {
+    const newest = requests[0];
+    const oldest = requests.at(-1);
+
+    if (requests.length < 2 || !newest || !oldest) {
+        return '—';
+    }
+
+    // The consecutive gaps sum to the time between the first and last retained captures.
+    const elapsed = Date.parse(newest.timestamp) - Date.parse(oldest.timestamp);
+
+    if (!Number.isFinite(elapsed) || elapsed < 0) {
+        return '—';
+    }
+
+    const average = elapsed / (requests.length - 1);
+
+    return average < 1000 ? `${Math.round(average)} ms` : `${(average / 1000).toFixed(2)} s`;
+}
+
 export function RequestSidebar({
     snapshot,
     visibleRequests,
@@ -55,9 +75,17 @@ export function RequestSidebar({
     return (
         <aside className="sidebar">
             <div className="sidebar-title">
-                <h2>
-                    Requests <span className="count">{snapshot.requests.length}</span>
-                </h2>
+                <div>
+                    <h2>
+                        Requests <span className="count">{snapshot.requests.length}</span>
+                    </h2>
+                    <p
+                        className="request-interval"
+                        title="Average time between captures in retained history"
+                    >
+                        Avg. interval {formatAverageInterval(snapshot.requests)}
+                    </p>
+                </div>
                 <button
                     className="text-button"
                     onClick={() => {
